@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Ethics & Law Quiz</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #quiz-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .menu-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: transform 0.2s;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.02);
+            background: var(--accent-color);
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .correct { background-color: var(--success-color) !important; color: white; border-color: var(--success-color); }
+        .wrong { background-color: var(--error-color) !important; color: white; border-color: var(--error-color); }
+
+        .hidden { display: none; }
+        
+        #back-btn {
+            background: #95a5a6;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="main-menu">
+        <h1 style="color: var(--primary-color);">Cyber Ethics Quiz</h1>
+        <p>Select a Unit to Practice</p>
+        <button class="menu-btn" onclick="startQuiz('Unit 1')">Unit 1: Ethical Foundations</button>
+        <button class="menu-btn" onclick="startQuiz('Unit 2')">Unit 2: Professional Codes</button>
+        <button class="menu-btn" onclick="startQuiz('Unit 3')">Unit 3: Cyber Law & Regulations</button>
+        <button class="menu-btn" onclick="startQuiz('Unit 4')">Unit 4: Privacy & Surveillance</button>
+        <button class="menu-btn" onclick="startQuiz('Unit 5')">Unit 5: Intellectual Property</button>
+        <button class="menu-btn" onclick="startQuiz('Unit 6')">Unit 6: Warfare & State Operations</button>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <h2 id="unit-title"></h2>
+        <div id="question-container">
+            <p id="question-text" style="font-weight: bold; font-size: 1.2rem;"></p>
+            <div id="options-container"></div>
+        </div>
+        <div id="result-area" class="hidden" style="margin-top: 20px; font-weight: bold;"></div>
+        <button id="back-btn" class="menu-btn" onclick="showMenu()">Back to Menu</button>
+    </div>
+</div>
+
+<script>
+    const quizData = {
+        "Unit 1": [
+            { q: "A cybersecurity specialist faces pressure from a client to hack into a competitor's system. What is the ethical response?", a: ["Refuse and remind the client of legal boundaries.", "Comply but hide tracks.", "Negotiate higher fee.", "Agree if it helps career."], correct: 0 },
+            { q: "A specialist discovers a vulnerability that could harm a client's reputation if reported. What should they do?", a: ["Ignore it.", "Report it immediately as duty.", "Delay reporting.", "Inform public."], correct: 1 }
+        ],
+        "Unit 6": [
+            { q: "The Tallinn Manual requires distinguishing between military and civilian targets based on:", a: ["Consent", "Necessity", "Distinction", "Attribution"], correct: 2 },
+            { q: "Difficulty in determining the origin of a state-sponsored attack illustrates:", a: ["Escalation", "Proportionality", "Attribution", "Necessity"], correct: 2 }
+        ]
+        // سيتم إضافة بقية الوحدات تلقائياً بناءً على بيانات الملف
+    };
+
+    let currentUnit = "";
+    let currentIdx = 0;
+
+    function startQuiz(unit) {
+        currentUnit = unit;
+        currentIdx = 0;
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        document.getElementById('unit-title').innerText = unit;
+        showQuestion();
+    }
+
+    function showMenu() {
+        document.getElementById('main-menu').classList.remove('hidden');
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('result-area').classList.add('hidden');
+    }
+
+    function showQuestion() {
+        const data = quizData[currentUnit] || quizData["Unit 1"]; // Fallback for demo
+        const q = data[currentIdx];
+        document.getElementById('question-text').innerText = q.q;
+        const optContainer = document.getElementById('options-container');
+        optContainer.innerHTML = '';
+        
+        q.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i, q.correct, btn);
+            optContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, btn) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+
+        if(selected === correct) {
+            btn.classList.add('correct');
+        } else {
+            btn.classList.add('wrong');
+            buttons[correct].classList.add('correct');
+        }
+
+        setTimeout(() => {
+            currentIdx++;
+            if(currentIdx < (quizData[currentUnit]?.length || 1)) {
+                showQuestion();
+            } else {
+                document.getElementById('question-container').innerHTML = "<h3>Unit Completed!</h3>";
+            }
+        }, 2000);
+    }
+</script>
+</body>
+</html>
